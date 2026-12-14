@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>microPlasma – a C++ real-time kernel for ARM Cortex-M</title>
+<meta name="description" content="A C++ real-time kernel for ARM Cortex-M3, M4 and M7, written in C++ from the first line, not a C kernel with a C++ wrapper. MIT licence.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+<div class="wrap">
+<a class="brand" href="index.html">microPlasma</a>
+<nav aria-label="Contents">
+<a href="#why">Why</a>
+<a href="#what">What you get</a>
+<a href="#cost">What it costs</a>
+<a href="#targets">Targets</a>
+<a href="#get">Get it</a>
+<a href="#support">Support</a>
+</nav>
+</div>
+</header>
+
+<main class="wrap">
+
+<section class="hero">
+<h1>A C++ real-time kernel for ARM Cortex-M3, M4 and M7.</h1>
+<p class="lead">Not a C kernel with a C++ wrapper — a kernel written in C++ from the first line, so that the language you write your application in is the language the kernel speaks too.</p>
+<pre><code>mP::queue&lt;std::string&gt;          log( 8 );
+mP::queue&lt; mP::queue&lt;int&gt; &gt;     channels( 4 );   // a queue of queues, unremarkable</code></pre>
+<p class="actions">
+<a class="button" href="https://github.com/timwensky/microPlasma">Source on GitHub</a>
+<a class="button second" href="https://github.com/timwensky/microPlasma/releases/latest/download/microPlasma_UserManual.pdf">User manual (PDF)</a>
+</p>
+<p class="meta">MIT licence · IAR EWARM and GCC · examples that run in the C-SPY simulator, no board needed</p>
+</section>
+
+<section id="why">
+<h2>Why it exists</h2>
+<p>The requirement was to write an embedded project in C++. Every common RTOS is written in C, and that decision reaches all the way up into the application: what travels through a queue is a fixed-size blob of bytes. You cannot send a <code>std::string</code>. You cannot send an object that owns anything. You spend your time marshalling C++ into C and back.</p>
+<p>microPlasma was written so that practically nothing is withheld. The payload of a queue, a mailbox, a stack or a mempool is an <strong>object</strong>: constructors, destructors and move semantics all run. A queue of queues is not a special case, it is an ordinary instantiation.</p>
+<p>The second requirement was that this must not cost speed. The kernel is optimised aggressively — the object lock is a <code>BASEPRI</code> write, the scheduler picks the next task with a single <code>__CLZ</code>, and the accessors that make up most of the API are force-inlined and leave no call behind.</p>
+
+<h3>Who it is for</h3>
+<p>This kernel assumes you know what you are doing. There are almost no safety checks: parameters are not validated, pointers are not tested, ranges are not clamped. That is deliberate, and it follows from what an embedded system can actually do about an error. A device with no user and no console cannot act on an error code — so microPlasma prefers a crash, which a watchdog catches and a debugger explains, over a return value nobody reads.</p>
+<p>If you want a kernel that holds your hand, this one might not be the right one for you. If you want one that gets out of the way, read on.</p>
+</section>
+
+<section id="what">
+<h2>What you get</h2>
+<dl class="features">
+<dt>Tasks</dt>
+<dd>32 priorities, preemptive, optional time slicing, <code>std::function</code> workers so a lambda with captures is a task body</dd>
+<dt>Timers</dt>
+<dd>timers <em>are</em> tasks — own stack, own priority, and a callback that may block</dd>
+<dt>Mutual exclusion</dt>
+<dd><code>lock</code> (priority inheritance by substitution, no timeout), <code>mutex</code>, <code>mutexslim</code>, <code>rdwrlock</code></dd>
+<dt>Interrupts</dt>
+<dd>the lock of an object masks only the interrupts registered on it; every other interrupt of the application waits at most for the short core lock of the kernel</dd>
+<dt>Signalling</dt>
+<dd><code>event</code>, <code>flags</code> (32 bits, wait on a pattern), <code>semaphore</code>, plus per-task signals and notifications</dd>
+<dt>Data transfer</dt>
+<dd><code>queue</code>, <code>dynqueue</code>, <code>stack</code>, <code>mailbox</code>, <code>list</code>, <code>mempool</code> — all object-aware</dd>
+<dt>Values</dt>
+<dd><code>integral&lt;T&gt;</code> and <code>countdown</code> — primitives you can wait on that behave like the value they wrap</dd>
+<dt>Waiting on several objects</dt>
+<dd><code>select</code> over queues, mailboxes and stacks of different content types at once, typed and without RTTI</dd>
+<dt>Start-up</dt>
+<dd>no initialisation call — the kernel brings itself up before <code>main()</code>, so a primitive can be declared anywhere</dd>
+<dt>Memory</dt>
+<dd>a heap with a static/dynamic split, O(1) allocation, an optional garbage collector in two flavours</dd>
+<dt><code>mA::</code> add-on</dt>
+<dd>smart pointers, containers, streams, channels, a serialiser — opt-in, per header, in a repository of its own: <a href="https://github.com/timwensky/microPlasma-add">microPlasma-add</a></dd>
+</dl>
+
+<h3>No initialisation call</h3>
+<p>There is no <code>microPlasma_Init()</code>. The kernel initialises itself through the ordinary rules of C++, before <code>main()</code> runs, and the order is guaranteed by the language, not by link order. So an object lives where it belongs — at file scope, in a module, as a member of another global — and is usable the moment it is constructed:</p>
+<pre><code>mP::queue&lt;std::string&gt;  log( 32 );      // file scope, constructed before main()
+mP::flags               state;          // ready the moment it is constructed</code></pre>
+
+<h3>Waiting on several objects</h3>
+<p>A task can wait on a queue, a mailbox and a stack at once, each with its own content type. The first one that is ready hands its item to its own lambda:</p>
+<pre><code>mP::select( s, &amp;which, mT::timeout::INFINITE,
+    mP::on( commands, []( command_t&amp; c ) { handle( c ); } ),
+    mP::on( samples,  []( sample_t&amp; v )  { plot( v ); } ) );</code></pre>
+<p>The content types are resolved at compile time; nothing travels as a blob, and no RTTI is involved.</p>
+
+<h3>An object holds back only its own interrupts</h3>
+<p>Locking an object does not shut off everything below the barrier of the kernel. It masks, in the NVIC, exactly the interrupts registered on that object; every other interrupt of the application keeps running and waits at most for the short core lock of the kernel:</p>
+<pre><code>mP::queue&lt;uint8_t&gt;  rx( 64 );
+rx.RegisterIRQn( USART1_IRQn );     // the only interrupt rx ever holds back</code></pre>
+<p>At 120 MHz such an interrupt waits 58 cycles on average and 370 at most, against 83 and 409 in a kernel that masks everything below its barrier.</p>
+</section>
+
+<section id="cost">
+<h2>What it costs</h2>
+<p>Measured on an STM32L4S5 at 120 MHz, IAR, <code>-Ohs</code>, the template configuration. <a href="https://github.com/timwensky/microPlasma/tree/main/bench">bench/</a> has every number, at 80 MHz as well, and the programs to measure them yourself.</p>
+<table>
+<thead>
+<tr><th></th><th class="num">cycles</th><th class="num">µs</th></tr>
+</thead>
+<tbody>
+<tr><td>a semaphore waking a more urgent task</td><td class="num">441</td><td class="num">3.7</td></tr>
+<tr><td>from the interrupt to the task its handler wakes</td><td class="num">517</td><td class="num">4.3</td></tr>
+<tr><td>latency of an interrupt above the barrier of the kernel, at most</td><td class="num">56</td><td class="num">0.5</td></tr>
+<tr><td>latency of an interrupt below the barrier, on average</td><td class="num">58</td><td class="num">0.5</td></tr>
+<tr><td>a tick, however many tasks wait</td><td class="num">79</td><td class="num">0.7</td></tr>
+</tbody>
+</table>
+<p>A task switch costs the same however many priorities hold ready tasks, and the kernel never holds back an interrupt above its barrier, however busy it is. The smallest program with two tasks is 8 KB of code.</p>
+</section>
+
+<section id="targets">
+<h2>Targets and toolchains</h2>
+<ul class="plain">
+<li><strong>Cores:</strong> Cortex-M3, M4, M7 (the FPU is enabled and <code>s16</code>–<code>s31</code> saved on M4/M7). In production on the M4; on M3 and M7 every example has run in the C-SPY simulator, not yet on a chip.</li>
+<li><strong>IAR EWARM (ICCARM)</strong> — the primary toolchain, used in production.</li>
+<li><strong>GCC / armclang</strong> — supported through <code>src/microGCC.S</code>, a faithful translation of the IAR context switch. It has run on a Cortex-M4 with FPU (STM32L4R5): every example and every check.</li>
+</ul>
+</section>
+
+<section id="get">
+<h2>Get it</h2>
+<ul class="links">
+<li><a href="https://github.com/timwensky/microPlasma"><strong>microPlasma</strong></a> — the kernel, its configuration template, the examples and the measurements. <a href="https://github.com/timwensky/microPlasma#getting-started">Getting started</a> takes four steps.</li>
+<li><a href="https://github.com/timwensky/microPlasma-add"><strong>microPlasma-add</strong></a> — the <code>mA::</code> add-on library, opt-in per header.</li>
+<li><a href="https://github.com/timwensky/microPlasma/releases/latest/download/microPlasma_UserManual.pdf"><strong>User manual</strong></a> (PDF) — Part III is the one to read before writing code.</li>
+</ul>
+</section>
+
+<section id="support">
+<h2>Support</h2>
+<p>Published as-is, from a codebase in production use. There is no roadmap and no free support commitment. Issues are welcome but may go unanswered. Pull requests are read as proposals: a change that is taken comes with the next release.</p>
+<p><strong>Commercial support and integration</strong> are available from <a href="https://wy-ease.com/">WyEASE</a>, Tim Wensky — <a href="mailto:wy@microplasma.io">wy@microplasma.io</a>.</p>
+</section>
+
+</main>
+
+<footer>
+<div class="wrap">
+<span>microPlasma · MIT licence · © 2026 Tim Wensky</span>
+<span><a href="https://wy-ease.com/">WyEASE</a> · <a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></span>
+</div>
+</footer>
+
+</body>
+</html>
