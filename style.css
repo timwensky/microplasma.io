@@ -68,7 +68,7 @@ p { margin: 0 0 14px; }
 .hero {
     background: linear-gradient(160deg, var(--green-950) 0%, var(--green-900) 45%, var(--green) 100%);
     color: var(--on-dark);
-    padding: 56px 0 104px;
+    padding: 56px 0 104px; overflow: hidden;
 }
 
 .hero .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
@@ -80,6 +80,14 @@ p { margin: 0 0 14px; }
 
 .hero .lead { font-size: 19px; color: var(--on-dark); margin: 0 0 28px; }
 .hero .meta { color: var(--on-dark-2); font-size: 15px; margin: 18px 0 0; }
+
+/* the symbol at the upper right corner of the editor, where the code is short */
+.stage { position: relative; min-width: 0; }
+
+.stage .symbol {
+    position: absolute; right: -110px; top: -111px; width: 294px; height: auto;
+    pointer-events: none;
+}
 
 /* ------------------------------------------------------------- buttons */
 .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
@@ -220,8 +228,14 @@ main.legal .meta { color: var(--muted); font-size: 15px; }
 ul.plain { padding-left: 22px; margin: 0 0 14px; }
 
 /* -------------------------------------------------------------- narrow */
+@media (max-width: 1260px) {
+    .stage .symbol { right: -33px; top: -116px; width: 180px; }     /* small, above the code */
+}
+
 @media (max-width: 880px) {
     .hero .wrap { grid-template-columns: 1fr; gap: 32px; }
+    .stage { margin-top: 62px; }
+    .stage .symbol { right: -18px; top: -123px; width: 192px; }
     .figures .wrap { grid-template-columns: repeat(2, 1fr); }
     .grid, .grid.four { grid-template-columns: repeat(2, 1fr); }
     .examples, .cols { grid-template-columns: 1fr; gap: 28px; }

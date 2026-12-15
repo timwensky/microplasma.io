@@ -49,6 +49,7 @@
 </div>
 <p class="meta">MIT licence · IAR EWARM and GCC · examples that run in the C-SPY simulator, no board needed</p>
 </div>
+<div class="stage">
 <div class="editor">
 <div class="bar"><i></i><i></i><i></i><span>main.cpp</span></div>
 <pre><code><span class="c">// the payload of a queue is an object</span>
@@ -61,6 +62,8 @@
 <span class="f">mP::select</span>( s, &amp;which, <span class="n">mT::timeout::INFINITE</span>,
     <span class="f">mP::on</span>( commands, []( <span class="t">command_t</span>&amp; c ) { <span class="f">handle</span>( c ); } ),
     <span class="f">mP::on</span>( samples,  []( <span class="t">sample_t</span>&amp; v )  { <span class="f">plot</span>( v ); } ) );</code></pre>
+</div>
+<img class="symbol" src="symbol.svg" width="790" height="785" alt="">
 </div>
 </div>
 </section>
