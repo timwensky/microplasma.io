@@ -29,6 +29,7 @@
 <a href="#what">What you get</a>
 <a href="#cost">What it costs</a>
 <a href="#targets">Targets</a>
+<a href="#fs">microFS</a>
 <a href="#get">Get it</a>
 <a href="#support">Support</a>
 </nav>
@@ -66,8 +67,8 @@
 
 <section class="figures" aria-label="Key figures">
 <div class="wrap">
-<div class="figure"><p class="value">441<span class="unit">cycles</span></p><p class="label">A semaphore waking a more urgent task, 3.7 µs at 120 MHz</p></div>
-<div class="figure"><p class="value">56<span class="unit">cycles</span></p><p class="label">Latency of an interrupt above the barrier of the kernel, at most</p></div>
+<div class="figure"><p class="value">434<span class="unit">cycles</span></p><p class="label">A semaphore waking a more urgent task, 3.6 µs at 120 MHz</p></div>
+<div class="figure"><p class="value">55<span class="unit">cycles</span></p><p class="label">Latency of an interrupt above the barrier of the kernel, at most</p></div>
 <div class="figure"><p class="value">8<span class="unit">KB</span></p><p class="label">Code of the smallest program with two tasks</p></div>
 <div class="figure"><p class="value">32</p><p class="label">Priorities, preemptive, optional time slicing</p></div>
 </div>
@@ -126,7 +127,7 @@
 </div>
 <div>
 <h3>An object holds back only its own interrupts</h3>
-<p>Locking an object does not shut off everything below the barrier of the kernel. It masks, in the NVIC, exactly the interrupts registered on that object. At 120 MHz such an interrupt waits 58 cycles on average and 370 at most, against 83 and 409 in a kernel that masks everything below its barrier.</p>
+<p>Locking an object does not shut off everything below the barrier of the kernel. It masks, in the NVIC, exactly the interrupts registered on that object. At 120 MHz such an interrupt waits 53 cycles on average and 298 at most, against 81 and 407 in a kernel that masks everything below its barrier.</p>
 <div class="editor">
 <div class="bar"><i></i><i></i><i></i><span>uart.cpp</span></div>
 <pre><code><span class="t">mP::queue</span>&lt;<span class="t">uint8_t</span>&gt;  rx( <span class="n">64</span> );
@@ -150,11 +151,11 @@ rx.<span class="f">RegisterIRQn</span>( <span class="n">USART1_IRQn</span> );</c
 <tr><th></th><th class="num">cycles</th><th class="num">µs</th></tr>
 </thead>
 <tbody>
-<tr><td>a semaphore waking a more urgent task</td><td class="num">441</td><td class="num">3.7</td></tr>
-<tr><td>from the interrupt to the task its handler wakes</td><td class="num">517</td><td class="num">4.3</td></tr>
-<tr><td>latency of an interrupt above the barrier of the kernel, at most</td><td class="num">56</td><td class="num">0.5</td></tr>
-<tr><td>latency of an interrupt below the barrier, on average</td><td class="num">58</td><td class="num">0.5</td></tr>
-<tr><td>a tick, however many tasks wait</td><td class="num">79</td><td class="num">0.7</td></tr>
+<tr><td>a semaphore waking a more urgent task</td><td class="num">434</td><td class="num">3.6</td></tr>
+<tr><td>from the interrupt to the task its handler wakes</td><td class="num">522</td><td class="num">4.4</td></tr>
+<tr><td>latency of an interrupt above the barrier of the kernel, at most</td><td class="num">55</td><td class="num">0.5</td></tr>
+<tr><td>latency of an interrupt below the barrier, on average</td><td class="num">53</td><td class="num">0.4</td></tr>
+<tr><td>a tick, however many tasks wait</td><td class="num">43</td><td class="num">0.4</td></tr>
 </tbody>
 </table>
 </div>
@@ -174,19 +175,47 @@ rx.<span class="f">RegisterIRQn</span>( <span class="n">USART1_IRQn</span> );</c
 </div>
 </section>
 
-<section id="get" class="band">
+<section id="fs" class="band">
+<div class="wrap">
+<p class="kicker">File system</p>
+<h2>microFS: a power cut is a normal event</h2>
+<div class="cols">
+<div>
+<p>microFS is the file system of microPlasma, header only, C++14. It is built for a controller that runs for months without a restart, stores small records often and may lose power at any moment: between two calls, in the middle of a write, in the middle of a background step. A power cut never forces a format, and it never leaves a mixture of old and new.</p>
+<p>The order of its goals is fixed: first fail-safety, then speed, then the wear of the medium. It is made for SD cards and eMMC from 1 GB, SLC NAND with internal ECC from 64 MB, and byte-writable media such as battery-backed RAM or FRAM; a volume class of your own implements the IO functions and describes the medium.</p>
+</div>
+<div>
+<h3>What it guarantees</h3>
+<ul class="plain">
+<li><strong>Consistent after every failure.</strong> The mount yields exactly the state of a completed commit.</li>
+<li><strong>Commits are atomic.</strong> After a failure a commit is visible completely or not at all.</li>
+<li><strong>Every damage is detected.</strong> Every block carries a checksum; a damaged block is never delivered as valid.</li>
+<li><strong>Fallback instead of total loss.</strong> When the newest state does not pass, the mount falls back to the newest one that does, and reports it.</li>
+</ul>
+<p>Licensed under GPL-3.0; for products whose source stays closed, a commercial licence is available from WyEASE.</p>
+<div class="actions">
+<a class="button solid" href="https://github.com/timwensky/microFS">Source on GitHub</a>
+<a class="button outline" href="mailto:wy@microplasma.io?subject=microFS%20commercial%20licence">Commercial licence</a>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="get" class="band tint">
 <div class="wrap">
 <p class="kicker">Get it</p>
-<h2>Three places to start</h2>
-<div class="grid">
+<h2>Four places to start</h2>
+<div class="grid four">
 <div class="card"><h3>microPlasma</h3><p class="grow">The kernel, its configuration template, the examples and the measurements. <a href="https://github.com/timwensky/microPlasma#getting-started">Getting started</a> takes four steps.</p><div class="actions"><a class="button solid" href="https://github.com/timwensky/microPlasma">Source on GitHub</a></div></div>
 <div class="card"><h3>microPlasma-add</h3><p class="grow">The <code>mA::</code> add-on library: smart pointers, containers, streams, channels and a serialiser, opt-in per header.</p><div class="actions"><a class="button outline" href="https://github.com/timwensky/microPlasma-add">Source on GitHub</a></div></div>
+<div class="card"><h3>microFS</h3><p class="grow">The power-fail safe file system, with its user manual, its application guide and a complete example that runs in the simulator. GPL-3.0 or a commercial licence.</p><div class="actions"><a class="button outline" href="https://github.com/timwensky/microFS">Source on GitHub</a></div></div>
 <div class="card"><h3>User manual</h3><p class="grow">The PDF of the newest release. Part III is the one to read before writing code.</p><div class="actions"><a class="button outline" href="https://github.com/timwensky/microPlasma/releases/latest/download/microPlasma_UserManual.pdf">Download PDF</a></div></div>
 </div>
 </div>
 </section>
 
-<section id="support" class="band tint">
+<section id="support" class="band">
 <div class="wrap">
 <div class="support">
 <div>
@@ -217,6 +246,7 @@ rx.<span class="f">RegisterIRQn</span>( <span class="n">USART1_IRQn</span> );</c
 <ul>
 <li><a href="https://github.com/timwensky/microPlasma">microPlasma on GitHub</a></li>
 <li><a href="https://github.com/timwensky/microPlasma-add">microPlasma-add on GitHub</a></li>
+<li><a href="https://github.com/timwensky/microFS">microFS on GitHub</a></li>
 <li><a href="https://github.com/timwensky/microPlasma/releases/latest/download/microPlasma_UserManual.pdf">User manual (PDF)</a></li>
 </ul>
 </div>
@@ -235,7 +265,7 @@ rx.<span class="f">RegisterIRQn</span>( <span class="n">USART1_IRQn</span> );</c
 </ul>
 </div>
 </div>
-<p class="small">© 2026 Tim Wensky · MIT licence</p>
+<p class="small">© 2026 Tim Wensky · microPlasma: MIT licence · microFS: GPL-3.0 or commercial licence</p>
 </div>
 </footer>
 

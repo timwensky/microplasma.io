@@ -157,6 +157,7 @@ p code, li code, td code, .card code {
 
 /* --------------------------------------------------------------- cards */
 .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.grid.four { grid-template-columns: repeat(4, 1fr); }
 
 .card {
     background: #ffffff; border: 1px solid var(--line); border-top: 3px solid var(--green-3);
@@ -222,7 +223,7 @@ ul.plain { padding-left: 22px; margin: 0 0 14px; }
 @media (max-width: 880px) {
     .hero .wrap { grid-template-columns: 1fr; gap: 32px; }
     .figures .wrap { grid-template-columns: repeat(2, 1fr); }
-    .grid { grid-template-columns: repeat(2, 1fr); }
+    .grid, .grid.four { grid-template-columns: repeat(2, 1fr); }
     .examples, .cols { grid-template-columns: 1fr; gap: 28px; }
     .foot .columns { grid-template-columns: 1fr 1fr; }
 }
@@ -230,7 +231,7 @@ ul.plain { padding-left: 22px; margin: 0 0 14px; }
 @media (max-width: 560px) {
     body { font-size: 16px; }
     .hero { padding: 36px 0 88px; }
-    .grid { grid-template-columns: 1fr; }
+    .grid, .grid.four { grid-template-columns: 1fr; }
     .figure { padding: 14px 16px; }
     .figure .value { font-size: 27px; }
     .support { grid-template-columns: 1fr; padding: 22px 20px; }
