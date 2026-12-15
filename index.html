@@ -178,29 +178,41 @@ rx.<span class="f">RegisterIRQn</span>( <span class="n">USART1_IRQn</span> );</c
 </div>
 </section>
 
-<section id="fs" class="band">
+<section id="fs" class="band dark">
 <div class="wrap">
-<p class="kicker">File system</p>
-<h2>microFS: a power cut is a normal event</h2>
 <div class="cols">
 <div>
+<p class="kicker">File system</p>
+<h2>microFS: a power cut is a normal event</h2>
 <p>microFS is the file system of microPlasma, header only, C++14. It is built for a controller that runs for months without a restart, stores small records often and may lose power at any moment: between two calls, in the middle of a write, in the middle of a background step. A power cut never forces a format, and it never leaves a mixture of old and new.</p>
-<p>The order of its goals is fixed: first fail-safety, then speed, then the wear of the medium. It is made for SD cards and eMMC from 1 GB, SLC NAND with internal ECC from 64 MB, and byte-writable media such as battery-backed RAM or FRAM; a volume class of your own implements the IO functions and describes the medium.</p>
-</div>
-<div>
-<h3>What it guarantees</h3>
-<ul class="plain">
-<li><strong>Consistent after every failure.</strong> The mount yields exactly the state of a completed commit.</li>
-<li><strong>Commits are atomic.</strong> After a failure a commit is visible completely or not at all.</li>
-<li><strong>Every damage is detected.</strong> Every block carries a checksum; a damaged block is never delivered as valid.</li>
-<li><strong>Fallback instead of total loss.</strong> When the newest state does not pass, the mount falls back to the newest one that does, and reports it.</li>
-</ul>
-<p>Licensed under GPL-3.0; for products whose source stays closed, a commercial licence is available from WyEASE.</p>
 <div class="actions">
-<a class="button solid" href="https://github.com/timwensky/microFS">Source on GitHub</a>
-<a class="button outline" href="mailto:wy@microplasma.io?subject=microFS%20commercial%20licence">Commercial licence</a>
+<a class="button light" href="https://github.com/timwensky/microFS">Source on GitHub</a>
+<a class="button ghost" href="mailto:wy@microplasma.io?subject=microFS%20commercial%20licence">Commercial licence</a>
 </div>
 </div>
+<div class="stage low">
+<div class="editor">
+<div class="bar"><i></i><i></i><i></i><span>log.cpp</span></div>
+<pre><code><span class="c">// append a record</span>
+<span class="t">mF::file</span> log = volume.<span class="f">Open</span>( <span class="n">"/log"</span>, <span class="n">APPEND_LOG</span>, <span class="n">100</span> );
+log.<span class="f">Write</span>( entry_p, length, done );
+
+<span class="c">// the commit: completely or not at all</span>
+log.<span class="f">Close</span>();</code></pre>
+</div>
+<img class="symbol" src="symbol-microfs.svg" width="790" height="795" alt="">
+</div>
+</div>
+<h3 class="over">What it guarantees</h3>
+<div class="grid four">
+<div class="card"><h3>Consistent after every failure</h3><p>The mount yields exactly the state of a completed commit.</p></div>
+<div class="card"><h3>Commits are atomic</h3><p>After a failure a commit is visible completely or not at all.</p></div>
+<div class="card"><h3>Every damage is detected</h3><p>Every block carries a checksum; a damaged block is never delivered as valid.</p></div>
+<div class="card"><h3>Fallback instead of total loss</h3><p>When the newest state does not pass, the mount falls back to the newest one that does, and reports it.</p></div>
+</div>
+<div class="cols notes">
+<p>The order of its goals is fixed: first fail-safety, then speed, then the wear of the medium. It is made for SD cards and eMMC from 1 GB, SLC NAND with internal ECC from 64 MB, and byte-writable media such as battery-backed RAM or FRAM; a volume class of your own implements the IO functions and describes the medium.</p>
+<p>Licensed under GPL-3.0; for products whose source stays closed, a commercial licence is available from WyEASE.</p>
 </div>
 </div>
 </section>

@@ -89,6 +89,10 @@ p { margin: 0 0 14px; }
     pointer-events: none;
 }
 
+/* the same at the lower right corner, beside the last lines */
+.stage.low { margin-bottom: 96px; }
+.stage.low .symbol { top: auto; bottom: -124px; right: -104px; }
+
 /* ------------------------------------------------------------- buttons */
 .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 
@@ -154,6 +158,22 @@ h2 { font-size: clamp(26px, 3.4vw, 32px); line-height: 1.2; font-weight: 600; co
 h3 { font-size: 19px; line-height: 1.3; font-weight: 600; color: var(--text); margin: 0 0 8px; }
 
 .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+
+/* a part on the dark band of the hero */
+section.band.dark {
+    background: linear-gradient(160deg, var(--green-950) 0%, var(--green-900) 45%, var(--green) 100%);
+    color: var(--on-dark); overflow: hidden;
+}
+
+.dark .kicker { color: var(--mint); }
+.dark h2, .dark h3 { color: #ffffff; }
+.dark .cols { align-items: center; }
+.dark .over { margin: 44px 0 14px; }
+.dark .actions { margin-top: 24px; }
+.dark .card { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.14); border-top-color: var(--mint); }
+.dark .card p { color: var(--on-dark-2); }
+.dark .notes { margin-top: 34px; align-items: start; font-size: 16px; color: var(--on-dark-2); }
+.dark .notes p { margin: 0; }
 .intro { max-width: 46em; }
 
 p code, li code, td code, .card code {
@@ -230,12 +250,15 @@ ul.plain { padding-left: 22px; margin: 0 0 14px; }
 /* -------------------------------------------------------------- narrow */
 @media (max-width: 1260px) {
     .stage .symbol { right: -33px; top: -116px; width: 180px; }     /* small, above the code */
+    .stage.low .symbol { right: -28px; bottom: -92px; width: 190px; }
 }
 
 @media (max-width: 880px) {
     .hero .wrap { grid-template-columns: 1fr; gap: 32px; }
     .stage { margin-top: 62px; }
     .stage .symbol { right: -18px; top: -123px; width: 192px; }
+    .stage.low { margin-top: 0; margin-bottom: 92px; }
+    .stage.low .symbol { right: -14px; bottom: -126px; width: 200px; }
     .figures .wrap { grid-template-columns: repeat(2, 1fr); }
     .grid, .grid.four { grid-template-columns: repeat(2, 1fr); }
     .examples, .cols { grid-template-columns: 1fr; gap: 28px; }
